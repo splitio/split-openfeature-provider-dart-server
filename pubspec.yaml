@@ -1,0 +1,23 @@
+name: split_openfeature_provider_dart_server
+description: Split OpenFeature provider for Dart (server-side / dynamic-context) — adapts splitio_server_side to the openfeature_dart_server_sdk FeatureProvider contract.
+version: 0.1.0
+homepage: https://github.com/splitio/split-openfeature-provider-dart-server
+repository: https://github.com/splitio/split-openfeature-provider-dart-server
+issue_tracker: https://github.com/splitio/split-openfeature-provider-dart-server/issues
+topics:
+  - openfeature
+  - feature-flags
+  - split
+  - feature-management
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  openfeature_dart_server_sdk: '>=0.0.26'
+  splitio_server_side: '>=1.0.0'
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.31.1
+  frontend_server_client: ^4.0.0

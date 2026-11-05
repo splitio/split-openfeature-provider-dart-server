@@ -1,0 +1,44 @@
+pipeline:
+  name: split-openfeature-provider-dart-server-test
+  identifier: splitopenfeatureproviderdartservertest
+  projectIdentifier: Harness_Split
+  orgIdentifier: PROD
+  tags: {}
+  properties:
+    ci:
+      codebase:
+        repoName: split-openfeature-provider-dart-server
+        build: <+input>
+  stages:
+    - stage:
+        name: Build
+        identifier: Build
+        description: ""
+        type: CI
+        spec:
+          cloneCodebase: true
+          caching:
+            enabled: true
+            override: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Analyze and Test
+                  identifier: analyze_and_test
+                  spec:
+                    connectorRef: dockerhub
+                    image: dart:stable
+                    shell: Sh
+                    command: |
+                      set -eu
+                      dart pub get
+                      dart format --set-exit-if-changed .
+                      dart analyze
+                      dart test

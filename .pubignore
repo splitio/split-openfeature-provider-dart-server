@@ -1,0 +1,10 @@
+.dart_tool/
+build/
+coverage/
+pubspec.lock
+pubspec_overrides.yaml
+.superpowers/
+docs/
+example/_repro/
+AGENTS.md
+CLAUDE.md

@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+coverage/
+pubspec.lock
+pubspec_overrides.yaml
+.superpowers/
+docs/superpowers/
