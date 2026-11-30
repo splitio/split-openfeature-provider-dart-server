@@ -29,6 +29,10 @@ final class FakeSplitClient implements ServerSplitClient {
   TrackCall? lastTrack;
   int destroyCalls = 0;
 
+  /// When set, decides the result of every evaluation (e.g. to mimic the
+  /// SDK's own key validation); otherwise [results] is used.
+  EvaluationResult Function(Object key, String flag)? onEvaluate;
+
   @override
   EvaluationResult getTreatmentWithConfig(
     Object key,
@@ -40,6 +44,8 @@ final class FakeSplitClient implements ServerSplitClient {
     lastKey = key;
     lastFlag = flag;
     lastAttributes = attributes;
+    final custom = onEvaluate;
+    if (custom != null) return custom(key, flag);
     return results[flag] ?? const EvaluationResult(treatment: 'control');
   }
 

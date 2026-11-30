@@ -6,7 +6,7 @@ import 'package:openfeature_dart_server_sdk/open_feature_api.dart';
 import 'package:openfeature_dart_server_sdk/open_feature_event.dart';
 import 'package:split_openfeature_provider_dart_server/split_openfeature_provider_dart_server.dart';
 import 'package:splitio_server_side/splitio_server_side.dart'
-    show EvaluationResult;
+    show EvaluationResult, Key;
 import 'package:test/test.dart';
 
 import 'support/fake_split_factory.dart';
@@ -41,6 +41,27 @@ void main() {
         .getClient('it')
         .getBooleanFlag('f', defaultValue: false, context: ctx);
     expect(value, isTrue);
+  });
+
+  test('bucketingKey reaches the SDK as Key through the OF client', () async {
+    factory.splitClient.results['f'] = const EvaluationResult(treatment: 'on');
+    await ready();
+    final value = await api
+        .getClient('it')
+        .getBooleanFlag(
+          'f',
+          defaultValue: false,
+          context: const EvaluationContext(
+            targetingKey: 'k',
+            attributes: {'bucketingKey': 'b1', 'plan': 'pro'},
+          ),
+        );
+    expect(value, isTrue);
+    expect(
+      factory.splitClient.lastKey,
+      const Key(matchingKey: 'k', bucketingKey: 'b1'),
+    );
+    expect(factory.splitClient.lastAttributes, {'plan': 'pro'});
   });
 
   test('control returns default', () async {

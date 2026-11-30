@@ -13,8 +13,9 @@ import 'types.dart';
 /// Provider name, reported as the evaluator id on every result.
 const providerName = 'split';
 
-/// Evaluates [flagKey] for the targeting key in [context] and converts the
-/// treatment with [parse].
+/// Evaluates [flagKey] for the targeting key (plus the optional
+/// `bucketingKey`, see [splitKey]) in [context] and converts the treatment
+/// with [parse].
 ///
 /// Never throws: every failure is returned as an error result carrying
 /// [defaultValue] and reason 'ERROR', so the OpenFeature client applies the
@@ -40,7 +41,7 @@ FlagEvaluationResult<T> evaluateTreatment<T>(
     }
     final consumer = transformContext(context);
     final result = client.getTreatmentWithConfig(
-      consumer.targetingKey,
+      splitKey(consumer),
       flagKey,
       attributes: consumer.attributes,
     );

@@ -189,6 +189,18 @@ void main() {
       expect(t.properties, {'sku': 'x'});
     });
 
+    test('bucketingKey is never sent (targeting key only)', () async {
+      await provider.track(
+        'purchase',
+        evaluationContext: {...ctx, 'bucketingKey': 'b1'},
+        trackingDetails: const TrackingEventDetails(attributes: {'sku': 'x'}),
+      );
+      final t = factory.splitClient.lastTrack!;
+      expect(t.key, isA<String>());
+      expect(t.key, 'k');
+      expect(t.properties, {'sku': 'x'});
+    });
+
     test('without trafficType', () async {
       await expectLater(
         provider.track('purchase', evaluationContext: {'targetingKey': 'k'}),

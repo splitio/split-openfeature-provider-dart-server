@@ -24,6 +24,21 @@ const invalidTrafficTypeMessage =
 const missingTrafficTypeMessage =
     "track() requires a 'trafficType' attribute on the EvaluationContext.";
 
+/// Prefix of every warning the provider prints.
+const logPrefix = '[split_openfeature_provider]';
+
+/// Warning printed when the reserved `bucketingKey` attribute is not a String.
+/// Never includes the value.
+const bucketingKeyNotStringMessage =
+    "Ignoring 'bucketingKey': value is not a String. "
+    'Evaluating with the targeting key only.';
+
+/// Warning printed when the reserved `bucketingKey` attribute is blank.
+/// Never includes the value.
+const bucketingKeyBlankMessage =
+    "Ignoring 'bucketingKey': value is blank. "
+    'Evaluating with the targeting key only.';
+
 /// Error message used when evaluating before the Split SDK is ready.
 const notReadyMessage = 'Split SDK is not ready';
 
@@ -45,13 +60,14 @@ const readyTimedOutError = ProviderException(
   code: ErrorCode.GENERAL,
 );
 
-/// Targeting key, traffic type, and Split attributes extracted from an
-/// OpenFeature evaluation context. Not part of the public API.
+/// Targeting key, traffic type, bucketing key and Split attributes extracted
+/// from an OpenFeature evaluation context. Not part of the public API.
 final class Consumer {
   const Consumer({
     required this.targetingKey,
     required this.trafficType,
     required this.attributes,
+    this.bucketingKey,
   });
 
   /// Split matching key, passed per call to `ServerSplitClient`.
@@ -60,8 +76,12 @@ final class Consumer {
   /// Split traffic type. Nullable; required only when calling track().
   final String? trafficType;
 
-  /// Everything on the context other than targetingKey / trafficType —
-  /// forwarded to Split as evaluation attributes.
+  /// Split bucketing key: the trimmed reserved `bucketingKey` attribute, or
+  /// null when it is absent or invalid (blank / not a String).
+  final String? bucketingKey;
+
+  /// Everything on the context other than targetingKey / trafficType /
+  /// bucketingKey — forwarded to Split as evaluation attributes.
   final Map<String, Object?> attributes;
 
   @override
@@ -70,16 +90,22 @@ final class Consumer {
       other is Consumer &&
           targetingKey == other.targetingKey &&
           trafficType == other.trafficType &&
+          bucketingKey == other.bucketingKey &&
           _mapEquals(attributes, other.attributes);
 
   @override
-  int get hashCode =>
-      Object.hash(targetingKey, trafficType, _mapHash(attributes));
+  int get hashCode => Object.hash(
+    targetingKey,
+    trafficType,
+    bucketingKey,
+    _mapHash(attributes),
+  );
 
   @override
   String toString() =>
       'Consumer(targetingKey: $targetingKey, '
       'trafficType: $trafficType, '
+      'bucketingKey: $bucketingKey, '
       'attributes: $attributes)';
 }
 

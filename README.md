@@ -24,7 +24,7 @@ and must be declared alongside this provider. The minimum supported
 
 ```yaml
 dependencies:
-  split_openfeature_provider_dart_server: ^0.1.0
+  split_openfeature_provider_dart_server: ^0.2.0
   openfeature_dart_server_sdk: '>=0.0.26'
   splitio_server_side: '>=1.0.0'
 ```
@@ -94,8 +94,39 @@ final showBanner = await client.getBooleanFlag(
 );
 ```
 
-Attributes on the `EvaluationContext` (other than `trafficType`) are forwarded
-to Split as evaluation attributes.
+Attributes on the `EvaluationContext` (other than `trafficType` and
+`bucketingKey`) are forwarded to Split as evaluation attributes.
+
+### Bucketing key
+
+Split can bucket on a key other than the targeting key (Split "bucketing
+key"). Set the reserved `bucketingKey` attribute (a non-blank String) on the
+`EvaluationContext`; the provider then evaluates with
+`Key(matchingKey: targetingKey, bucketingKey: bucketingKey)`. The targeting
+key is still required and is still used for targeting rules, segments and
+individual targets; `track` keeps using the targeting key only.
+
+```dart
+final variant = await client.getStringFlag(
+  'my_flag',
+  defaultValue: 'default',
+  context: const EvaluationContext(
+    targetingKey: 'user-123',
+    attributes: {'bucketingKey': 'account-42'},
+  ),
+);
+```
+
+- `bucketingKey` is never forwarded to Split as a targeting attribute. Only
+  the exact name is reserved: `BucketingKey` or `bucketing_key` are ordinary
+  attributes.
+- A blank or non-String `bucketingKey` is ignored with a warning printed as
+  `[split_openfeature_provider] Ignoring 'bucketingKey': ...` (the targeting
+  key is used alone). The warning never includes the value.
+- Leading/trailing whitespace is trimmed. The length is not checked by the
+  provider: a value longer than 250 characters is rejected by the Split SDK
+  and the evaluation returns the default value (`control`, error code
+  `FLAG_NOT_FOUND`).
 
 ### Evaluate with details
 
